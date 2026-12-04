@@ -53,6 +53,6 @@ npm run e2e
 
 运行器要求 Docker Compose v2 或更新版本、Python 3.12/uv、Node 与已安装的 Chromium。
 报告只有 `.artifacts/management-acceptance/<run_id>/public/` 可共享，
-本地文档和详细使用方式见[根目录 README](../README.md#frontend-quality-and-isolated-management-acceptance)。
+本地文档和详细使用方式见[部署、开发与运维手册](../docs/operations.md#frontend-quality-and-isolated-management-acceptance)。
 发生中断时，按非秘密 manifest 中的 run_id 执行归属校验后的 cleanup。
 不能直接以裸 `npx playwright test` 指向开发环境，也不再使用历史 E2E 管理员重置脚本。

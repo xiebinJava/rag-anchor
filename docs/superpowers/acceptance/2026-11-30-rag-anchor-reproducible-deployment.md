@@ -26,4 +26,4 @@
 | 后端回归 | `rag-anchor-acceptance-5128e65b6e39` |
 | 既有浏览器验收 | `rag-anchor-acceptance-c7d52a5f9f90` |
 
-报告位于对应运行目录的 `public/`。末次发布验收的启动、首次使用、重建、备份和恢复分别用时 34.2、12.7、19.8、0.4 和 16.6 秒。以上为本轮合成样本的实测值。[启动与恢复手册](../../../README.md#compose-release-stack)
+报告位于对应运行目录的 `public/`。末次发布验收的启动、首次使用、重建、备份和恢复分别用时 34.2、12.7、19.8、0.4 和 16.6 秒。以上为本轮合成样本的实测值。[启动与恢复手册](../../operations.md#compose-release-stack)
