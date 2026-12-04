@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAGAnchor Ops</title>
+    <link rel="stylesheet" href="/assets/ops.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <h1>RAGAnchor Ops</h1>
+        <p class="lede">Read-only status for /ready, workers, jobs, and sync runs.</p>
+      </header>
+
+      <section id="login-panel" class="panel">
+        <h2>Sign in</h2>
+        <p class="meta">The shell is public; status data requires an admin Bearer token.</p>
+        <form id="login-form" class="login-form" autocomplete="off">
+          <label class="field" for="username">
+            <span>Username</span>
+            <input id="username" name="username" type="text" required maxlength="128" />
+          </label>
+          <label class="field" for="password">
+            <span>Password</span>
+            <input id="password" name="password" type="password" required maxlength="256" />
+          </label>
+          <div class="actions">
+            <button id="login-button" type="submit">Log in</button>
+          </div>
+        </form>
+        <p id="login-status" class="status" hidden aria-live="polite"></p>
+      </section>
+
+      <section id="status-panel" class="panel" hidden>
+        <div class="console-toolbar">
+          <p id="signed-in-as" class="meta"></p>
+          <button id="logout-button" type="button">Log out</button>
+          <button id="refresh-button" type="button">Refresh</button>
+        </div>
+        <p id="status-message" class="status" hidden aria-live="polite"></p>
+        <h2>Overview</h2>
+        <p id="overview" class="meta">Sign in to load ops status.</p>
+        <h2>Workers</h2>
+        <ul id="worker-list" class="kb-list"></ul>
+        <h2>Recent jobs</h2>
+        <ul id="job-list" class="kb-list"></ul>
+        <h2>Recent sync runs</h2>
+        <ul id="sync-list" class="kb-list"></ul>
+      </section>
+    </main>
+    <script src="/assets/ops.js" defer></script>
+  </body>
+</html>

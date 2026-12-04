@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAGAnchor Admin</title>
+    <link rel="stylesheet" href="/assets/admin.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <h1>RAGAnchor Admin</h1>
+        <p class="lede">Local control plane for knowledge bases and documents.</p>
+      </header>
+
+      <section id="login-panel" class="panel">
+        <h2>Sign in</h2>
+        <form id="login-form" class="login-form" autocomplete="off">
+          <label class="field" for="username">
+            <span>Username</span>
+            <input id="username" name="username" type="text" required maxlength="128" />
+          </label>
+          <label class="field" for="password">
+            <span>Password</span>
+            <input id="password" name="password" type="password" required maxlength="256" />
+          </label>
+          <div class="actions">
+            <button id="login-button" type="submit">Log in</button>
+            <button id="bootstrap-button" type="button">Bootstrap first admin</button>
+          </div>
+        </form>
+        <p id="login-status" class="status" hidden aria-live="polite"></p>
+      </section>
+
+      <section id="console-panel" class="panel" hidden>
+        <div class="console-toolbar">
+          <p id="signed-in-as" class="meta"></p>
+          <button id="logout-button" type="button">Log out</button>
+        </div>
+        <h2>Knowledge bases</h2>
+        <p id="console-status" class="status" hidden aria-live="polite"></p>
+        <ul id="kb-list" class="kb-list"></ul>
+        <h2>Documents</h2>
+        <p id="docs-hint" class="meta">Select a knowledge base to load documents.</p>
+        <ul id="doc-list" class="kb-list"></ul>
+        <h2>Document detail / chunks</h2>
+        <p id="chunk-hint" class="meta">Select a document to inspect revisions and chunks.</p>
+        <ul id="chunk-list" class="kb-list"></ul>
+        <h2>Last job</h2>
+        <p id="job-status" class="meta">No reindex job yet.</p>
+      </section>
+    </main>
+    <script src="/assets/admin.js" defer></script>
+  </body>
+</html>

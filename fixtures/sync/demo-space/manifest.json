@@ -1,0 +1,29 @@
+{
+  "space_id": "demo-space",
+  "root_id": null,
+  "page_size": 2,
+  "complete": true,
+  "documents": [
+    {
+      "external_id": "alpha.md",
+      "title": "Alpha",
+      "content": "# Alpha\n\nAlpha body for sync fixture.\n",
+      "source_url": "fixture://demo-space/alpha.md",
+      "updated_at": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "external_id": "beta.md",
+      "title": "Beta",
+      "content": "# Beta\n\nBeta body for sync fixture.\n",
+      "source_url": "fixture://demo-space/beta.md",
+      "updated_at": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "external_id": "gamma.md",
+      "title": "Gamma",
+      "content": "# Gamma\n\nGamma body for sync fixture.\n",
+      "source_url": "fixture://demo-space/gamma.md",
+      "updated_at": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

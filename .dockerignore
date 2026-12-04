@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.pyright
+.mypy_cache
+.tox
+.eggs
+dist
+build
+docs/superpowers
+*.pyc
+.env
+.DS_Store
+AGENTS.md
