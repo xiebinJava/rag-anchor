@@ -15,7 +15,7 @@
 准备 Docker Compose v2 和 Python 3。初次构建会下载依赖镜像及软件包。体验流程使用内置演示模型，无需模型密钥。
 
 ```bash
-git clone --branch master https://github.com/xiebinJava/rag-anchor.git
+git clone https://github.com/xiebinJava/rag-anchor.git
 cd rag-anchor
 if [ ! -e .env.deploy ]; then cp .env.example .env.deploy; fi
 docker compose --env-file .env.deploy -p rag-anchor-release up -d --build --wait
