@@ -1,0 +1,4 @@
+services:
+  console:
+    volumes:
+      - ./deploy/nginx-legacy-rollback.conf:/etc/nginx/rag-anchor-rollback/legacy.conf:ro

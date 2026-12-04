@@ -1,8 +1,9 @@
 """Deterministic chunking and lexical retrieval for local fixtures."""
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
-from typing import Protocol
 
 from rag_anchor.rag.models import Chunk, Document, RetrievedChunk
 
@@ -24,12 +25,6 @@ STOP_WORDS = {
     "which",
     "with",
 }
-
-
-class Retriever(Protocol):
-    """Return ranked evidence chunks for a question."""
-
-    def retrieve(self, question: str, top_k: int) -> tuple[RetrievedChunk, ...]: ...
 
 
 def chunk_documents(documents: tuple[Document, ...]) -> tuple[Chunk, ...]:
@@ -56,6 +51,7 @@ def chunk_documents(documents: tuple[Document, ...]) -> tuple[Chunk, ...]:
                     source_url=document.source_url,
                     text=body,
                     position=position,
+                    revision_id=f"memory:{document.document_id}",
                 )
             )
     return tuple(chunks)
@@ -69,26 +65,39 @@ def _tokens(value: str) -> set[str]:
     }
 
 
+def rank_lexical(
+    question: str, chunks: tuple[Chunk, ...]
+) -> tuple[RetrievedChunk, ...]:
+    """Rank chunks by distinct overlapping query terms (deterministic)."""
+
+    query_terms = _tokens(question)
+    ranked = [
+        RetrievedChunk(chunk=chunk, score=float(len(query_terms & _tokens(chunk.text))))
+        for chunk in chunks
+    ]
+    matching = (item for item in ranked if item.score > 0)
+    return tuple(
+        sorted(
+            matching,
+            key=lambda item: (
+                -item.score,
+                item.chunk.position,
+                item.chunk.chunk_id,
+            ),
+        )
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class LexicalRetriever:
-    """Rank chunks by the number of distinct query terms they contain."""
+    """Rank chunks by the number of distinct query terms they contain.
+
+    Kept for backward-compatible call sites that still use
+    ``retrieve(question, top_k)``. Prefer :class:`KeywordRetriever` for the
+    scoped :class:`RetrievalRequest` contract.
+    """
 
     chunks: tuple[Chunk, ...]
 
     def retrieve(self, question: str, top_k: int) -> tuple[RetrievedChunk, ...]:
-        query_terms = _tokens(question)
-        ranked = [
-            RetrievedChunk(chunk=chunk, score=len(query_terms & _tokens(chunk.text)))
-            for chunk in self.chunks
-        ]
-        matching = (item for item in ranked if item.score > 0)
-        return tuple(
-            sorted(
-                matching,
-                key=lambda item: (
-                    -item.score,
-                    item.chunk.position,
-                    item.chunk.chunk_id,
-                ),
-            )[:top_k]
-        )
+        return rank_lexical(question, self.chunks)[:top_k]

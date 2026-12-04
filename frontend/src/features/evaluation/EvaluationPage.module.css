@@ -1,0 +1,97 @@
+.workspace,
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-space-4);
+}
+
+.workspace {
+  min-inline-size: 0;
+  gap: var(--app-space-6);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--app-space-3);
+}
+
+.toolbar > :first-child {
+  min-inline-size: min(13rem, 100%);
+}
+
+.file {
+  padding-block: var(--app-space-2);
+  height: auto;
+}
+
+.longCell {
+  min-inline-size: 8rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.caseId {
+  max-inline-size: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.evidence {
+  display: grid;
+  gap: var(--app-space-1);
+}
+
+.source {
+  margin: 0;
+  padding-block: var(--app-space-2);
+  color: var(--app-text-muted);
+  font-size: var(--app-font-control);
+  overflow-wrap: anywhere;
+}
+
+.preview {
+  min-inline-size: 0;
+}
+
+.feedbackList {
+  max-block-size: 12rem;
+  overflow: auto;
+  margin-block: var(--app-space-2) 0;
+  padding-inline-start: var(--app-space-6);
+  overflow-wrap: anywhere;
+}
+
+.feedbackList li + li {
+  margin-block-start: var(--app-space-2);
+}
+
+@media (max-width: 560px) {
+  .toolbar > :first-child {
+    flex-basis: 100%;
+  }
+}
+
+.parameters,
+.runFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: var(--app-space-4);
+  margin: 0;
+}
+
+.runFacts dt {
+  color: var(--app-text-muted);
+  font-size: var(--app-font-control);
+}
+
+.runFacts dd {
+  margin: var(--app-space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.scopeIds {
+  margin-block: 0.25rem 0;
+  padding-inline-start: 1.25rem;
+  overflow-wrap: anywhere;
+}

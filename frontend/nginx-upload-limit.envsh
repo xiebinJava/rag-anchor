@@ -1,0 +1,22 @@
+#!/bin/sh
+# The Nginx image sources this before rendering its templates.
+preview_bytes=${RAG_ANCHOR_PREVIEW_MAX_BYTES:-10485760}
+preview_bytes=$(printf '%s' "$preview_bytes" | sed 's/^0*//')
+case "$preview_bytes" in
+    ''|*[!0-9]*)
+        echo "RAG_ANCHOR_PREVIEW_MAX_BYTES must be a positive byte count" >&2
+        exit 1
+        ;;
+esac
+if ! [ "$preview_bytes" -gt 0 ]; then
+    echo "RAG_ANCHOR_PREVIEW_MAX_BYTES is outside the supported integer range" >&2
+    exit 1
+fi
+
+# Match PREVIEW_MULTIPART_BODY_OVERHEAD_BYTES in the API.
+RAG_ANCHOR_GATEWAY_BODY_BYTES=$((preview_bytes + 1048576))
+if [ "$RAG_ANCHOR_GATEWAY_BODY_BYTES" -le "$preview_bytes" ]; then
+    echo "Configured upload size exceeds the gateway integer range" >&2
+    exit 1
+fi
+export RAG_ANCHOR_GATEWAY_BODY_BYTES

@@ -15,6 +15,28 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: rag_anchor_test
+          POSTGRES_USER: rag_anchor
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rag_anchor -d rag_anchor_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAG_ANCHOR_DATABASE_URL: postgresql+psycopg://rag_anchor@127.0.0.1:5432/rag_anchor_test
+      RAG_ANCHOR_DEFAULT_KNOWLEDGE_BASE_ID: default
+      RAG_ANCHOR_EMBEDDING_PROVIDER: fake
+      RAG_ANCHOR_ANSWER_PROVIDER: fake
+      RAGAS_DO_NOT_TRACK: "true"
+      # Tests that need rate limiting inject their own limiter settings.
+      RAG_ANCHOR_QUERY_RATE_LIMIT_PER_MINUTE: "0"
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -30,7 +52,7 @@ jobs:
           version: "0.13.5"
 
       - name: Install dependencies
-        run: uv sync --dev --frozen
+        run: uv sync --dev --frozen --extra scoring
 
       - name: Check formatting
         run: uv run ruff format --check .
@@ -39,7 +61,270 @@ jobs:
         run: uv run ruff check .
 
       - name: Type check
-        run: uv run pyright
+        run: uv run --frozen --extra scoring pyright
 
-      - name: Run tests
-        run: uv run pytest
+      - name: Migrate database
+        run: uv run alembic upgrade head
+
+      - name: Run unit, API, OpenAPI, and integration tests
+        run: uv run --frozen --extra scoring pytest --junitxml=/tmp/backend-quality.xml
+
+      - name: Require all backend management and publication regressions
+        run: uv run python scripts/check_management_reports.py --suite backend --require-evaluation --report /tmp/backend-quality.xml
+
+      - name: Run evaluation (fixed_vector)
+        run: >-
+          uv run python -m rag_anchor.evaluation
+          --set evals/sets/rag-anchor-v1.yaml
+          --embedding-mode fixed_vector
+
+      - name: Run evaluation (lexical)
+        run: >-
+          uv run python -m rag_anchor.evaluation
+          --set evals/sets/rag-anchor-v1.yaml
+          --embedding-mode lexical
+
+      - name: Run evaluation v2 (fixed_vector)
+        run: >-
+          uv run python -m rag_anchor.evaluation
+          --set evals/sets/rag-anchor-v2.yaml
+          --embedding-mode fixed_vector
+
+      - name: Run evaluation v2 (lexical)
+        run: >-
+          uv run python -m rag_anchor.evaluation
+          --set evals/sets/rag-anchor-v2.yaml
+          --embedding-mode lexical
+
+      - name: Check project policy
+        run: uv run python scripts/check_project_policy.py
+
+      - name: Export OpenAPI for frontend types
+        run: uv run python scripts/export_openapi.py
+
+      - name: Upload OpenAPI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-json
+          path: frontend/openapi.json
+          if-no-files-found: error
+
+  frontend:
+    runs-on: ubuntu-latest
+    needs: quality
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Download OpenAPI artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: openapi-json
+          path: /tmp/openapi-export
+
+      - name: Fail when committed openapi.json drifts from export
+        working-directory: .
+        run: diff -u frontend/openapi.json /tmp/openapi-export/openapi.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Check frontend formatting
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm run test -- --run --reporter=default --reporter=json --outputFile=/tmp/frontend-unit.json
+
+      - name: Require all unit behavior groups
+        run: python3 ../scripts/check_management_reports.py --suite unit --report /tmp/frontend-unit.json
+
+      - name: Use freshly exported OpenAPI for type generation
+        run: cp /tmp/openapi-export/openapi.json openapi.json
+
+      - name: Regenerate OpenAPI TypeScript types
+        run: npm run api:types
+
+      - name: Fail when generated types drift
+        run: git diff --exit-code -- src/lib/api/generated.ts
+
+      - name: Production build
+        run: npm run build
+
+  frontend-e2e:
+    runs-on: ubuntu-latest
+    needs: frontend
+    timeout-minutes: 35
+    env:
+      CI: "true"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.5"
+
+      - name: Install Python dependencies
+        run: uv sync --dev --frozen
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright Chromium and OS dependencies
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Allocate an isolated acceptance run
+        run: |
+          python - <<'PY'
+          import os
+          import uuid
+          with open(os.environ["GITHUB_ENV"], "a") as output:
+              output.write("ACCEPTANCE_RUN_ID=rag-anchor-acceptance-" + uuid.uuid4().hex[:12] + "\n")
+          PY
+
+      - name: Run contract and real asynchronous management flows
+        run: >-
+          uv run python scripts/run_management_acceptance.py run
+          --suite all --run-id "$ACCEPTANCE_RUN_ID"
+
+      - name: Clean only verified owned acceptance resources
+        if: always() && env.ACCEPTANCE_RUN_ID != ''
+        run: >-
+          uv run python scripts/run_management_acceptance.py cleanup
+          --run-id "$ACCEPTANCE_RUN_ID"
+
+      - name: Upload sanitized acceptance evidence
+        if: always() && env.ACCEPTANCE_RUN_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: management-acceptance
+          path: .artifacts/management-acceptance/${{ env.ACCEPTANCE_RUN_ID }}/public/
+          if-no-files-found: error
+
+  frontend-nginx-smoke:
+    # Smoke the real nginx image from frontend/Dockerfile (CSP, static 404,
+    # asset 200, SPA fallback). Management Playwright uses the same Nginx image.
+    runs-on: ubuntu-latest
+    needs: frontend
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Build console nginx image
+        run: docker build -t rag-anchor-console:ci -f frontend/Dockerfile frontend
+
+      - name: Run container and assert /console hosting
+        run: |
+          set -euo pipefail
+          docker run -d -p 18080:80 --name rag-anchor-console-ci rag-anchor-console:ci
+          cleanup() {
+            docker stop rag-anchor-console-ci >/dev/null 2>&1 || true
+            docker rm rag-anchor-console-ci >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          python3 scripts/ci_nginx_console_smoke.py --base http://127.0.0.1:18080 --container rag-anchor-console-ci
+
+  deployment-acceptance:
+    runs-on: ubuntu-latest
+    needs: frontend
+    timeout-minutes: 45
+    env:
+      CI: "true"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.5"
+
+      - name: Install Python dependencies
+        run: uv sync --dev --frozen
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install console test dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Allocate an isolated deployment run
+        run: |
+          python - <<'PY'
+          import os
+          import uuid
+          with open(os.environ["GITHUB_ENV"], "a") as output:
+              output.write("ACCEPTANCE_RUN_ID=rag-anchor-acceptance-" + uuid.uuid4().hex[:12] + "\n")
+          PY
+
+      - name: Deploy, restart, cold-roll back, back up, and restore
+        run: >-
+          uv run python scripts/run_management_acceptance.py run
+          --suite deployment --with-evaluation --with-pdf-ocr --run-id "$ACCEPTANCE_RUN_ID"
+
+      - name: Clean only verified deployment resources
+        if: always() && env.ACCEPTANCE_RUN_ID != ''
+        run: >-
+          uv run python scripts/run_management_acceptance.py cleanup
+          --run-id "$ACCEPTANCE_RUN_ID"
+
+      - name: Require complete deployment evidence for the checked-out commit
+        run: >-
+          uv run python scripts/check_management_reports.py --suite deployment --require-evaluation --require-pdf-ocr
+          --report ".artifacts/management-acceptance/$ACCEPTANCE_RUN_ID/public/summary.json"
+          --expected-sha "$GITHUB_SHA"
+
+      - name: Upload deployment evidence
+        if: always() && env.ACCEPTANCE_RUN_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-acceptance
+          if-no-files-found: error
+          path: |
+            .artifacts/management-acceptance/${{ env.ACCEPTANCE_RUN_ID }}/public/summary.json
+            .artifacts/management-acceptance/${{ env.ACCEPTANCE_RUN_ID }}/public/index.html

@@ -1,0 +1,49 @@
+services:
+  api:
+    environment:
+      RAG_ANCHOR_PDF_OCR_ENABLED: "${RAG_ANCHOR_PDF_OCR_ENABLED:-0}"
+
+  worker:
+    depends_on:
+      pdf-ocr:
+        condition: service_healthy
+    environment:
+      RAG_ANCHOR_PDF_OCR_SOCKET: /run/pdf-ocr/worker.sock
+    volumes:
+      - type: volume
+        source: pdf_ocr_socket
+        target: /run/pdf-ocr
+        read_only: true
+        volume:
+          nocopy: true
+
+  pdf-ocr:
+    image: "${RAG_ANCHOR_PDF_OCR_IMAGE:-${COMPOSE_PROJECT_NAME}-pdf-ocr:local}"
+    build:
+      context: .
+      target: pdf-ocr
+    init: true
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2
+    mem_limit: 1g
+    pids_limit: 64
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,uid=10001,gid=10001,mode=0700,size=512m
+    volumes:
+      - pdf_ocr_socket:/run/pdf-ocr
+    environment:
+      RAG_ANCHOR_PDF_OCR_SOCKET: /run/pdf-ocr/worker.sock
+      RAG_ANCHOR_PREVIEW_MAX_BYTES: "${RAG_ANCHOR_PREVIEW_MAX_BYTES:-10485760}"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--unix-socket", "/run/pdf-ocr/worker.sock", "http://ocr/ready"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pdf_ocr_socket:

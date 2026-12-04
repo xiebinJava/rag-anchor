@@ -1,0 +1,99 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  min-height: 100%;
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--app-background);
+  color: var(--app-text);
+  font-family: var(--app-font-sans);
+  font-size: var(--app-font-body);
+  line-height: var(--app-line-body);
+  -webkit-font-smoothing: antialiased;
+}
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(button) {
+  cursor: pointer;
+}
+:where(button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+:where(p) {
+  margin: 0;
+}
+:where(h1, h2, h3) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:where(h1) {
+  font-size: var(--app-font-title);
+  line-height: var(--app-line-title);
+}
+:where(h2) {
+  font-size: var(--app-font-heading);
+  line-height: var(--app-line-heading);
+}
+:where(a, button, [tabindex]):focus-visible {
+  outline: var(--app-focus-ring);
+  outline-offset: var(--app-focus-offset);
+}
+code,
+.mono {
+  font-family: var(--app-font-mono);
+  overflow-wrap: anywhere;
+}
+.ui-number {
+  font-variant-numeric: tabular-nums;
+}
+.skip-link {
+  position: fixed;
+  top: var(--app-space-2);
+  left: var(--app-space-2);
+  z-index: var(--app-z-toast);
+  padding: var(--app-space-2);
+  background: var(--app-surface);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

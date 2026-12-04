@@ -4,11 +4,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from rag_anchor.documents.models import SourceDocument
 from rag_anchor.rag.models import Document
 
 
 class KnowledgeSource(Protocol):
-    """Provide the documents inside the configured knowledge scope."""
+    """Provide the documents inside the configured knowledge scope.
+
+    Query path (Task 1–5 lexical / HTTP): returns in-memory ``Document``.
+    Ingestion uses ``sources.local_files.IngestionSource`` / ``LocalFileSource``
+    which returns ``SourceDocument`` — dual-source until Task 5 wires DB retrieval.
+    """
 
     def load_documents(self) -> tuple[Document, ...]: ...
 
@@ -43,6 +49,22 @@ class MarkdownFixtureSource:
             if line.startswith("# "):
                 return line.removeprefix("# ").strip()
         raise ValueError(f"Markdown fixture has no title: {path}")
+
+
+def source_document_to_memory_document(source: SourceDocument) -> Document:
+    """Bridge SourceDocument → in-memory query Document until Task 5.
+
+    Uses the file stem of ``external_id`` as ``document_id`` to match the
+    existing fixture-based evaluation identity where possible.
+    """
+
+    stem = Path(source.external_id).stem
+    return Document(
+        document_id=stem,
+        title=source.title,
+        source_url=source.source_url,
+        content=source.content,
+    )
 
 
 def default_fixture_source() -> MarkdownFixtureSource:

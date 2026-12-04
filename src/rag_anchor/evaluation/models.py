@@ -8,7 +8,7 @@ from typing import Any, Literal, cast
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-SUPPORTED_DATASET_VERSIONS = frozenset({"rag-anchor-v1"})
+SUPPORTED_DATASET_VERSIONS = frozenset({"rag-anchor-v1", "rag-anchor-v2"})
 
 
 class EvaluationCase(BaseModel):

@@ -1,0 +1,199 @@
+.page {
+  display: grid;
+  min-width: 0;
+  gap: var(--app-space-6);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--app-space-3);
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 180px) auto;
+  align-items: end;
+  gap: var(--app-space-2);
+  padding-bottom: var(--app-space-4);
+  border-bottom: var(--app-border-width) solid var(--app-border);
+}
+.toolbar > * {
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--app-workspace-grid-min)), 1fr)
+  );
+  align-items: stretch;
+  gap: var(--app-space-4);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--app-border-width) solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  padding: var(--app-space-5);
+  border-bottom: var(--app-border-width) solid var(--app-border);
+  border-radius: calc(var(--app-radius-card) - var(--app-border-width))
+    calc(var(--app-radius-card) - var(--app-border-width)) 0 0;
+  background: var(--app-surface-muted);
+}
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: var(--app-control-height);
+  height: var(--app-control-height);
+  flex-shrink: 0;
+  border-radius: var(--app-radius-control);
+  color: var(--app-primary-text);
+  background: var(--app-primary-soft);
+}
+.cardCopy {
+  flex: 1;
+  min-width: 0;
+}
+.cardCopy h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--app-font-section);
+  font-weight: var(--app-weight-strong);
+  line-height: var(--app-line-body);
+}
+.cardCopy p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: calc(var(--app-font-small) * var(--app-line-body) * 2);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin-top: var(--app-space-1);
+  font-size: var(--app-font-small);
+  color: var(--app-text-muted);
+}
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--app-space-5);
+}
+.cardMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin-bottom: var(--app-space-3);
+  font-size: var(--app-font-caption);
+  color: var(--app-text-muted);
+}
+.cardStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-space-4);
+  margin: 0 0 auto;
+}
+.cardStats > div {
+  min-width: 0;
+  padding: var(--app-space-1) 0;
+}
+.cardStats > div + div {
+  border-left: var(--app-border-width) solid var(--app-border);
+  padding-left: var(--app-space-4);
+}
+.cardStats dt {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  color: var(--app-text-muted);
+  font-size: var(--app-font-caption);
+}
+.cardStats dd {
+  margin: var(--app-space-1) 0 0;
+  font-size: var(--app-font-heading);
+  font-weight: var(--app-weight-button);
+  line-height: var(--app-line-heading);
+  overflow-wrap: anywhere;
+}
+.cardStats svg {
+  flex-shrink: 0;
+}
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+  min-height: var(--app-touch-height);
+  margin-top: var(--app-space-3);
+  padding-top: var(--app-space-3);
+  border-top: var(--app-border-width) solid var(--app-border);
+}
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+}
+.available,
+.unavailable {
+  font-size: var(--app-font-caption);
+  color: var(--app-text-muted);
+}
+.available,
+.unavailable {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+}
+.available::before,
+.unavailable::before {
+  content: '';
+  width: var(--app-field-gap);
+  height: var(--app-field-gap);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-success);
+  flex-shrink: 0;
+}
+.unavailable::before {
+  background: var(--app-text-faint);
+}
+.listSummary {
+  padding: var(--app-space-1) 0 var(--app-space-4);
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
+  text-align: center;
+}
+.dialogForm {
+  display: grid;
+  gap: var(--app-space-5);
+}
+.description {
+  color: var(--app-text-muted);
+  font-size: var(--app-font-control);
+  line-height: var(--app-line-input);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1080px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .toolbar > :first-child {
+    grid-column: 1 / -1;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,176 @@
+x-app-image: &app-image "${RAG_ANCHOR_APP_IMAGE:-${COMPOSE_PROJECT_NAME}-app:local}"
+x-database-url: &database-url "postgresql+psycopg://rag_anchor:${RAG_ANCHOR_COMPOSE_DB_PASSWORD:-rag_anchor_local_dev_only}@postgres:5432/rag_anchor_test"
+x-preview-max-bytes: &preview-max-bytes "${RAG_ANCHOR_PREVIEW_MAX_BYTES:-10485760}"
+
+x-cloud-docs-environment: &cloud-docs-environment
+  RAG_ANCHOR_CLOUD_SYNC_ENABLED: "${RAG_ANCHOR_CLOUD_SYNC_ENABLED:-0}"
+  RAG_ANCHOR_CLOUD_DOCS_ENABLED: "${RAG_ANCHOR_CLOUD_DOCS_ENABLED:-0}"
+  RAG_ANCHOR_CLOUD_DOCS_API_ORIGIN: "${RAG_ANCHOR_CLOUD_DOCS_API_ORIGIN:-}"
+  RAG_ANCHOR_CLOUD_DOCS_APP_ID: "${RAG_ANCHOR_CLOUD_DOCS_APP_ID:-}"
+  RAG_ANCHOR_CLOUD_DOCS_APP_SECRET: "${RAG_ANCHOR_CLOUD_DOCS_APP_SECRET:-}"
+  RAG_ANCHOR_CLOUD_DOCS_GATEWAY_KEY: "${RAG_ANCHOR_CLOUD_DOCS_GATEWAY_KEY:-}"
+  RAG_ANCHOR_CLOUD_DOCS_APPROVALS: "${RAG_ANCHOR_CLOUD_DOCS_APPROVALS:-}"
+
+x-embedding-environment: &embedding-environment
+  RAG_ANCHOR_EMBEDDING_PROVIDER: "${RAG_ANCHOR_EMBEDDING_PROVIDER:-fake}"
+  RAG_ANCHOR_EMBEDDING_ENDPOINT: "${RAG_ANCHOR_EMBEDDING_ENDPOINT:-}"
+  RAG_ANCHOR_EMBEDDING_TOKEN: "${RAG_ANCHOR_EMBEDDING_TOKEN:-}"
+  RAG_ANCHOR_EMBEDDING_MODEL_KEY: "${RAG_ANCHOR_EMBEDDING_MODEL_KEY:-}"
+  RAG_ANCHOR_EMBEDDING_VERSION: "${RAG_ANCHOR_EMBEDDING_VERSION:-}"
+  RAG_ANCHOR_EMBEDDING_DIMENSIONS: "${RAG_ANCHOR_EMBEDDING_DIMENSIONS:-}"
+  RAG_ANCHOR_EMBEDDING_BATCH_SIZE: "${RAG_ANCHOR_EMBEDDING_BATCH_SIZE:-}"
+  RAG_ANCHOR_EMBEDDING_CONNECT_TIMEOUT_SECONDS: "${RAG_ANCHOR_EMBEDDING_CONNECT_TIMEOUT_SECONDS:-}"
+  RAG_ANCHOR_EMBEDDING_READ_TIMEOUT_SECONDS: "${RAG_ANCHOR_EMBEDDING_READ_TIMEOUT_SECONDS:-}"
+  RAG_ANCHOR_EMBEDDING_TOTAL_TIMEOUT_SECONDS: "${RAG_ANCHOR_EMBEDDING_TOTAL_TIMEOUT_SECONDS:-}"
+  RAG_ANCHOR_EMBEDDING_MAX_RETRIES: "${RAG_ANCHOR_EMBEDDING_MAX_RETRIES:-}"
+  RAG_ANCHOR_EMBEDDING_REMOTE_BATCH_SIZE: "${RAG_ANCHOR_EMBEDDING_REMOTE_BATCH_SIZE:-}"
+
+x-answer-environment: &answer-environment
+  RAG_ANCHOR_ANSWER_PROVIDER: "${RAG_ANCHOR_ANSWER_PROVIDER:-fake}"
+  RAG_ANCHOR_ANSWER_ENDPOINT: "${RAG_ANCHOR_ANSWER_ENDPOINT:-}"
+  RAG_ANCHOR_ANSWER_TOKEN: "${RAG_ANCHOR_ANSWER_TOKEN:-}"
+  RAG_ANCHOR_ANSWER_MODEL_KEY: "${RAG_ANCHOR_ANSWER_MODEL_KEY:-}"
+  RAG_ANCHOR_ANSWER_VERSION: "${RAG_ANCHOR_ANSWER_VERSION:-}"
+  RAG_ANCHOR_ANSWER_CONNECT_TIMEOUT_SECONDS: "${RAG_ANCHOR_ANSWER_CONNECT_TIMEOUT_SECONDS:-}"
+  RAG_ANCHOR_ANSWER_READ_TIMEOUT_SECONDS: "${RAG_ANCHOR_ANSWER_READ_TIMEOUT_SECONDS:-}"
+  RAG_ANCHOR_ANSWER_TOTAL_TIMEOUT_SECONDS: "${RAG_ANCHOR_ANSWER_TOTAL_TIMEOUT_SECONDS:-}"
+
+x-scoring-environment: &scoring-environment
+  RAG_ANCHOR_RAGAS_ENABLED: "${RAG_ANCHOR_RAGAS_ENABLED:-0}"
+  RAG_ANCHOR_RAGAS_JUDGE_BASE_URL: "${RAG_ANCHOR_RAGAS_JUDGE_BASE_URL:-}"
+  RAG_ANCHOR_RAGAS_JUDGE_MODEL: "${RAG_ANCHOR_RAGAS_JUDGE_MODEL:-}"
+  RAG_ANCHOR_RAGAS_JUDGE_VERSION: "${RAG_ANCHOR_RAGAS_JUDGE_VERSION:-}"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rag_anchor_test
+      POSTGRES_USER: rag_anchor
+      POSTGRES_PASSWORD: "${RAG_ANCHOR_COMPOSE_DB_PASSWORD:-rag_anchor_local_dev_only}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rag_anchor -d rag_anchor_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - rag_anchor_pgdata:/var/lib/postgresql/data
+
+  migrate:
+    image: "${RAG_ANCHOR_MIGRATE_IMAGE:-${RAG_ANCHOR_APP_IMAGE:-${COMPOSE_PROJECT_NAME}-app:local}}"
+    build:
+      context: .
+      args:
+        RAG_ANCHOR_BUILD_SCORING: "${RAG_ANCHOR_BUILD_SCORING:-0}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RAG_ANCHOR_DATABASE_URL: *database-url
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    image: *app-image
+    pull_policy: never
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: [*cloud-docs-environment, *embedding-environment, *answer-environment, *scoring-environment]
+      RAG_ANCHOR_DATABASE_URL: *database-url
+      RAG_ANCHOR_DEFAULT_KNOWLEDGE_BASE_ID: default
+      RAG_ANCHOR_DOCUMENT_IMPORTS_ENABLED: "${RAG_ANCHOR_DOCUMENT_IMPORTS_ENABLED:-0}"
+      RAG_ANCHOR_PREVIEW_MAX_BYTES: *preview-max-bytes
+      RAG_ANCHOR_EVALUATION_ENABLED: "${RAG_ANCHOR_EVALUATION_ENABLED:-0}"
+      RAG_ANCHOR_EVALUATION_MAX_CASES: "${RAG_ANCHOR_EVALUATION_MAX_CASES:-100}"
+      RAG_ANCHOR_JOBS_SYNC: ""
+      RAG_ANCHOR_QUERY_RATE_LIMIT_PER_MINUTE: "30"
+      RAG_ANCHOR_QUERY_SUBQUERY_PILOT_KB_IDS: "${RAG_ANCHOR_QUERY_SUBQUERY_PILOT_KB_IDS:-}"
+      RAG_ANCHOR_QUERY_SUBQUERY_TOP5_KB_IDS: "${RAG_ANCHOR_QUERY_SUBQUERY_TOP5_KB_IDS:-}"
+      RAG_ANCHOR_QUERY_AUTO_SPLIT_KB_IDS: "${RAG_ANCHOR_QUERY_AUTO_SPLIT_KB_IDS:-}"
+      RAG_ANCHOR_QUERY_AUTO_SPLIT_KUBERNETES_KB_IDS: "${RAG_ANCHOR_QUERY_AUTO_SPLIT_KUBERNETES_KB_IDS:-}"
+      RAG_ANCHOR_QUERY_AUTO_SPLIT_APPROVAL: "${RAG_ANCHOR_QUERY_AUTO_SPLIT_APPROVAL:-}"
+      RAG_ANCHOR_QUERY_AUTO_SPLIT_REPORT: "${RAG_ANCHOR_QUERY_AUTO_SPLIT_REPORT:-}"
+      RAG_ANCHOR_QUERY_FEEDBACK_ENABLED: "${RAG_ANCHOR_QUERY_FEEDBACK_ENABLED:-0}"
+      RAG_ANCHOR_QUERY_FEEDBACK_ACTIVE_KEY_ID: "${RAG_ANCHOR_QUERY_FEEDBACK_ACTIVE_KEY_ID:-}"
+      RAG_ANCHOR_QUERY_FEEDBACK_SIGNING_KEYS: "${RAG_ANCHOR_QUERY_FEEDBACK_SIGNING_KEYS:-}"
+      RAG_ANCHOR_ASK_CONVERSATIONS_ENABLED: "${RAG_ANCHOR_ASK_CONVERSATIONS_ENABLED:-0}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://127.0.0.1:8000/health >/dev/null || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    command:
+      [
+        "uvicorn",
+        "rag_anchor.app:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+      ]
+
+  worker:
+    image: *app-image
+    pull_policy: never
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: [*cloud-docs-environment, *embedding-environment]
+      RAG_ANCHOR_DATABASE_URL: *database-url
+      RAG_ANCHOR_DEFAULT_KNOWLEDGE_BASE_ID: default
+      RAG_ANCHOR_DOCUMENT_IMPORTS_ENABLED: "${RAG_ANCHOR_DOCUMENT_IMPORTS_ENABLED:-0}"
+      RAG_ANCHOR_PREVIEW_MAX_BYTES: *preview-max-bytes
+      RAG_ANCHOR_JOB_LEASE_SECONDS: "60"
+      RAG_ANCHOR_JOB_POLL_INTERVAL_MS: "1000"
+      RAG_ANCHOR_JOB_MAX_ATTEMPTS: "3"
+    command: ["rag-anchor-worker"]
+
+  evaluation-worker:
+    profiles: ["evaluation"]
+    image: *app-image
+    pull_policy: never
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: [*cloud-docs-environment, *embedding-environment, *answer-environment, *scoring-environment]
+      RAG_ANCHOR_DATABASE_URL: *database-url
+      RAG_ANCHOR_DEFAULT_KNOWLEDGE_BASE_ID: default
+      RAG_ANCHOR_JOB_LEASE_SECONDS: "60"
+      RAG_ANCHOR_JOB_POLL_INTERVAL_MS: "1000"
+      RAG_ANCHOR_JOB_MAX_ATTEMPTS: "3"
+      RAG_ANCHOR_RAGAS_JUDGE_TOKEN: "${RAG_ANCHOR_RAGAS_JUDGE_TOKEN:-}"
+      RAGAS_DO_NOT_TRACK: "true"
+    command: ["rag-anchor-worker", "--role", "evaluation"]
+
+  console:
+    image: "${RAG_ANCHOR_CONSOLE_IMAGE:-${COMPOSE_PROJECT_NAME}-console:local}"
+    build:
+      context: ./frontend
+    environment:
+      RAG_ANCHOR_PREVIEW_MAX_BYTES: *preview-max-bytes
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - target: 80
+        published: "${RAG_ANCHOR_CONSOLE_PORT:-8080}"
+        host_ip: 127.0.0.1
+
+volumes:
+  rag_anchor_pgdata:

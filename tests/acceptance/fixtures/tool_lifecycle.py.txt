@@ -1,0 +1,185 @@
+import json, os, sys, time, subprocess
+from pathlib import Path
+
+path = Path(os.environ["TOOL_DOCKER_STATE"])
+s = json.loads(path.read_text())
+a = sys.argv[1:]
+name = Path(sys.argv[0]).name
+run = s["run_id"]
+root = path.parent
+directory = root / ".artifacts" / "management-acceptance" / run
+manifest = (
+    json.loads((directory / "manifest.json").read_text())
+    if (directory / "manifest.json").exists()
+    else {}
+)
+labels = {
+    "com.docker.compose.project": run,
+    "io.rag-anchor.acceptance.run": run,
+    "io.rag-anchor.acceptance.nonce": manifest.get("owner_nonce"),
+}
+
+
+def save():
+    path.write_text(json.dumps(s))
+
+
+if name == "node":
+    print("v22.12.0")
+elif name == "uv":
+    os.execv(sys.executable, [sys.executable, *a[2:]])
+elif name == "npx":
+    private = directory / "private"
+    env = private / "compose.env"
+    s["private_mode"] = oct(env.stat().st_mode & 0o777)
+    s["secret"] = dict(line.split("=", 1) for line in env.read_text().splitlines())[
+        "ACCEPTANCE_DB_PASSWORD"
+    ]
+    save()
+    suite = "live" if "--project=live" in a else "contract"
+    s.setdefault("browser_suites", []).append(suite)
+    save()
+    report = json.loads(
+        (Path(__file__).parent / ("browser-" + suite + ".json")).read_text()
+    )
+    if suite == "contract" and s["mode"] == "contract-failure":
+        report["errors"] = ["controlled contract failure"]
+    if suite == "contract" and s["mode"] == "contract-report-failure":
+        report["suites"][0]["specs"] = [
+            spec
+            for spec in report["suites"][0]["specs"]
+            if not spec["title"].startswith("C09")
+        ]
+    if s["mode"] == "test-failure":
+        report["errors"] = ["controlled failure"]
+    if s["mode"] == "descendant":
+        heartbeat = root / "descendant-heartbeat"
+        child = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                "from pathlib import Path; import time; p=Path("
+                + repr(str(heartbeat))
+                + ");\n"
+                "while True:\n p.write_text(str(time.time_ns()))\n time.sleep(.01)\n",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        s["descendant_pid"] = child.pid
+        while not heartbeat.exists():
+            time.sleep(0.01)
+    if s["mode"] in {"signal", "descendant"}:
+        s["ready_for_signal"] = True
+        save()
+        time.sleep(30)
+    Path(os.environ["PLAYWRIGHT_JSON_OUTPUT_FILE"]).write_text(json.dumps(report))
+    print("password=" + s["secret"])
+    print("Authorization: opaque-sensitive")
+    if s["mode"] == "unredactable":
+        print("-----BEGIN PRIVATE KEY----- synthetic fixture")
+    sys.exit(
+        1
+        if s["mode"] == "test-failure"
+        or (suite == "contract" and s["mode"] == "contract-failure")
+        else 0
+    )
+elif a[0] == "info":
+    print("daemon-acceptance-test")
+elif a[0] == "ps":
+    print("container-console" if s["active"] else "")
+elif a[0] in ("network", "volume") and a[1] == "ls":
+    print(a[0] + "-owned" if s["active"] else "")
+elif a[0] == "inspect":
+    print(
+        json.dumps(
+            [
+                {
+                    "Id": "container-owned",
+                    "Config": {
+                        "Labels": {
+                            **labels,
+                            "com.docker.compose.service": a[1].removeprefix(
+                                "container-"
+                            ),
+                        }
+                    },
+                    "State": {"Running": True, "Health": {"Status": "healthy"}},
+                    "NetworkSettings": {
+                        "Ports": {
+                            key: [{"HostIp": "127.0.0.1", "HostPort": str(s["port"])}]
+                            for key in ("80/tcp", "8000/tcp", "5432/tcp")
+                        }
+                    },
+                }
+            ]
+        )
+    )
+elif a[0] in ("network", "volume") and a[1] == "inspect":
+    print(json.dumps([{"Labels": labels}]))
+elif a[0] == "image" and a[1] == "inspect":
+    if not s.get("image_created"):
+        print("No such image", file=sys.stderr)
+        sys.exit(1)
+    print(json.dumps([{"Config": {"Labels": labels}}]))
+elif a[0] == "image" and a[1] == "rm":
+    s["mutations"].append(a)
+    save()
+elif a[0] == "compose":
+    if "version" in a:
+        print("5.6.1" if s["mode"] == "new-compose" else "2.39.0")
+    elif "config" in a:
+        services = {}
+        for role in ("postgres", "migrate", "api", "worker", "console"):
+            services[role] = {
+                "labels": labels,
+                "environment": {
+                    "RAG_ANCHOR_JOBS_SYNC": "",
+                    "RAG_ANCHOR_EMBEDDING_PROVIDER": "fake",
+                    "RAG_ANCHOR_ANSWER_PROVIDER": "fake",
+                },
+            }
+        if s["mode"] == "external":
+            services["console"]["container_name"] = "foreign-container"
+        print(
+            json.dumps(
+                {
+                    "services": services,
+                    "networks": {
+                        "default": {"name": run + "_default", "labels": labels}
+                    },
+                    "volumes": {},
+                }
+            )
+        )
+    elif "run" in a:
+        pass
+    elif "build" in a:
+        s["image_created"] = True
+        s["mutations"].append(a)
+        save()
+        if s["mode"] == "partial":
+            s["active"] = True
+            save()
+            sys.exit(1)
+    elif "up" in a:
+        s["active"] = True
+        s["mutations"].append(a)
+        save()
+    elif "port" in a:
+        print(
+            "127.0.0.1:"
+            + str(s["other_port"] if s["mode"] == "wrong-port" else s["port"])
+        )
+    elif "ps" in a:
+        print("container-" + a[-1] if s["active"] else "")
+    elif "down" in a:
+        s["active"] = False
+        s["mutations"].append(a)
+        save()
+    elif "logs" in a:
+        print("synthetic-service-log")
+    else:
+        sys.exit(2)
+else:
+    sys.exit(2)

@@ -18,6 +18,7 @@ from rag_anchor.rag.source import MarkdownFixtureSource, default_fixture_source
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATASET_PATH = REPO_ROOT / "evals" / "sets" / "rag-anchor-v1.yaml"
+DATASET_V2_PATH = REPO_ROOT / "evals" / "sets" / "rag-anchor-v2.yaml"
 EVAL_ROOT = REPO_ROOT / "fixtures" / "evaluation"
 
 
@@ -159,14 +160,48 @@ def test_run_evaluation_is_deterministic() -> None:
         repo_root=REPO_ROOT,
     )
     assert {
-        key: value for key, value in first.metrics.items() if key != "latency_ms"
-    } == {key: value for key, value in second.metrics.items() if key != "latency_ms"}
+        key: value
+        for key, value in first.metrics.items()
+        if not key.startswith("latency")
+    } == {
+        key: value
+        for key, value in second.metrics.items()
+        if not key.startswith("latency")
+    }
     assert first.failed_case_ids == second.failed_case_ids
 
 
-def test_fixed_vector_mode_is_not_wired_yet() -> None:
+def test_fixed_vector_mode_reaches_m1_recall_target() -> None:
     service = QueryService(MarkdownFixtureSource(EVAL_ROOT))
-    with pytest.raises(RuntimeError, match="not wired yet"):
+    report = run_evaluation(
+        DATASET_PATH,
+        service,
+        embedding_mode="fixed_vector",
+        repo_root=REPO_ROOT,
+    )
+    assert report.metrics["retrieval_recall_at_3"] >= 0.8
+    assert report.metrics["citation_resolution_rate"] == 1.0
+    assert report.metrics["no_answer_precision"] == 1.0
+    assert report.failed_case_ids == ()
+    assert report.embedding_version == "evaluation-fixed-v1"
+    assert "hybrid" in report.retriever_version
+    assert report.metrics["latency_ms_max"] >= report.metrics["latency_ms_p95"]
+    assert report.metrics["latency_ms_p95"] >= report.metrics["latency_ms_p50"]
+    assert report.metrics["latency_ms"] >= 0.0
+
+
+def test_fixed_vector_mode_fails_fast_when_fixture_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from rag_anchor.evaluation import runner as runner_module
+
+    monkeypatch.setattr(
+        runner_module,
+        "FIXED_EMBEDDINGS_RELATIVE",
+        Path("does-not-exist") / "embeddings.json",
+    )
+    service = QueryService(MarkdownFixtureSource(EVAL_ROOT))
+    with pytest.raises(FileNotFoundError, match="missing"):
         run_evaluation(
             DATASET_PATH,
             service,
@@ -182,3 +217,22 @@ def test_query_service_respects_top_k_for_citations() -> None:
         top_k=1,
     )
     assert len(result.evidence) == 1
+
+
+def test_v2_dataset_is_supported() -> None:
+    dataset = load_evaluation_dataset(DATASET_V2_PATH, repo_root=REPO_ROOT)
+    assert dataset.dataset_version == "rag-anchor-v2"
+    assert "rag-anchor-v2" in SUPPORTED_DATASET_VERSIONS
+
+
+def test_v1_remains_supported() -> None:
+    dataset = load_evaluation_dataset(DATASET_PATH, repo_root=REPO_ROOT)
+    assert dataset.dataset_version == "rag-anchor-v1"
+    assert "rag-anchor-v1" in SUPPORTED_DATASET_VERSIONS
+
+
+def test_v2_has_25_to_30_cases_and_three_no_answer_cases() -> None:
+    dataset = load_evaluation_dataset(DATASET_V2_PATH, repo_root=REPO_ROOT)
+    assert 25 <= len(dataset.cases) <= 30
+    no_answer = [case for case in dataset.cases if case.is_no_answer]
+    assert len(no_answer) >= 3

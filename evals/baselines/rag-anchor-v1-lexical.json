@@ -1,0 +1,22 @@
+{
+  "dataset_version": "rag-anchor-v1",
+  "embedding_mode": "lexical",
+  "embedding_version": null,
+  "environment": {
+    "implementation": "CPython",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python_version": "3.12.15"
+  },
+  "failed_case_ids": [],
+  "metrics": {
+    "citation_resolution_rate": 1.0,
+    "grounded_answer_rate": 1.0,
+    "latency_ms": 0.02250595051529152,
+    "latency_ms_max": 0.047625042498111725,
+    "latency_ms_p50": 0.020250037778168917,
+    "latency_ms_p95": 0.03535629366524517,
+    "no_answer_precision": 1.0,
+    "retrieval_recall_at_3": 1.0
+  },
+  "retriever_version": "keyword-lexical-v1"
+}

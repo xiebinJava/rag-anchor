@@ -1,0 +1,13 @@
+x-owner: &owner
+  io.rag-anchor.acceptance.run: ${ACCEPTANCE_RUN_ID:?required}
+  io.rag-anchor.acceptance.nonce: ${ACCEPTANCE_OWNER_NONCE:?required}
+
+services:
+  pdf-ocr:
+    build:
+      labels: *owner
+    labels: *owner
+
+volumes:
+  pdf_ocr_socket:
+    labels: *owner

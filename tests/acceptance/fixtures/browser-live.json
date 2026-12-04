@@ -1,0 +1,99 @@
+{
+  "errors": [],
+  "suites": [
+    {
+      "specs": [
+        {
+          "title": "L01 L02 UI upload publishes through independent Worker and becomes queryable",
+          "file": "management-loop.live.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "L03 empty default index is no-answer and an unindexed new library is 409",
+          "file": "management-loop.live.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "L04 a new UI login context reads committed configuration, document, index and job",
+          "file": "management-loop.live.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "L06 binary file publishes and resolves its source import-sample.docx",
+          "file": "document-import.live.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "L06 binary file publishes and resolves its source import-sample.pdf",
+          "file": "document-import.live.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "L06 binary file publishes and resolves its source import-sample.xlsx",
+          "file": "document-import.live.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

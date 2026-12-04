@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAGAnchor Query</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <h1>RAGAnchor</h1>
+        <p class="lede">Ask a question against the local knowledge base.</p>
+      </header>
+
+      <form id="query-form" class="query-form" autocomplete="off">
+        <label class="field" for="question">
+          <span>Question</span>
+          <textarea
+            id="question"
+            name="question"
+            rows="4"
+            maxlength="2000"
+            required
+            placeholder="Which database does RAGAnchor use?"
+          ></textarea>
+        </label>
+        <label class="field field-inline" for="top-k">
+          <span>top_k</span>
+          <input id="top-k" name="top_k" type="number" min="1" max="5" value="3" />
+        </label>
+        <button id="submit" type="submit">Ask</button>
+      </form>
+
+      <section id="status" class="status" hidden aria-live="polite"></section>
+      <section id="result" class="result" hidden>
+        <h2 id="result-title">Answer</h2>
+        <p id="answer" class="answer"></p>
+        <div id="citations-wrap" hidden>
+          <h3>Citations</h3>
+          <ul id="citations" class="citations"></ul>
+        </div>
+      </section>
+    </main>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

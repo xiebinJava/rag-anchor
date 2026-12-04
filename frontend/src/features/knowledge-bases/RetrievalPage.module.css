@@ -1,0 +1,108 @@
+.parameters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 180px));
+  align-items: start;
+  gap: var(--app-space-3);
+}
+
+.actions,
+.hitActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.actions {
+  padding-top: var(--app-space-4);
+  border-top: var(--app-border-width) solid var(--app-border);
+}
+
+.stats,
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-4) var(--app-space-6);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.stats dt,
+.metadata dt {
+  font-size: var(--app-font-small);
+  color: var(--app-text-muted);
+}
+
+.stats dd,
+.metadata dd {
+  margin: var(--app-space-1) 0 0;
+}
+
+.stats dd {
+  font-weight: var(--app-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostics {
+  padding-top: var(--app-space-3);
+  border-top: var(--app-border-width) solid var(--app-border);
+  font-size: var(--app-font-control);
+}
+
+.diagnostics summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--app-text-muted);
+}
+
+.metadata {
+  margin-top: var(--app-space-3);
+}
+
+.hitTitle {
+  margin: 0;
+  font-size: var(--app-font-body);
+  font-weight: var(--app-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.hitBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+.answer {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.citations {
+  display: grid;
+  gap: var(--app-space-2);
+  margin: 0;
+  padding-inline-start: var(--app-space-5);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .diagnostics summary,
+  .citationLink {
+    min-height: var(--app-touch-height);
+    min-width: var(--app-touch-height);
+  }
+
+  .diagnostics summary {
+    padding-block: var(--app-space-3);
+  }
+
+  .citationLink {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .citationLink > span {
+    min-width: 0;
+  }
+}

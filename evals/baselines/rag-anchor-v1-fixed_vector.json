@@ -1,0 +1,22 @@
+{
+  "dataset_version": "rag-anchor-v1",
+  "embedding_mode": "fixed_vector",
+  "embedding_version": "evaluation-fixed-v1",
+  "environment": {
+    "implementation": "CPython",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python_version": "3.12.15"
+  },
+  "failed_case_ids": [],
+  "metrics": {
+    "citation_resolution_rate": 1.0,
+    "grounded_answer_rate": 1.0,
+    "latency_ms": 0.03905951910253082,
+    "latency_ms_max": 0.07745902985334396,
+    "latency_ms_p50": 0.03335444489493966,
+    "latency_ms_p95": 0.06486459751613438,
+    "no_answer_precision": 1.0,
+    "retrieval_recall_at_3": 1.0
+  },
+  "retriever_version": "hybrid-rrf-v1"
+}

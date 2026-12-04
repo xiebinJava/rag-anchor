@@ -1,0 +1,46 @@
+{
+  "name": "rag-anchor-console",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest",
+    "api:types": "openapi-typescript openapi.json -o src/lib/api/generated.ts",
+    "e2e": "uv run --project .. python ../scripts/run_management_acceptance.py run --suite all",
+    "format": "prettier --write .",
+    "format:check": "prettier --check src vite.config.ts vitest.config.ts eslint.config.js playwright.config.ts e2e",
+    "e2e:contract": "uv run --project .. python ../scripts/run_management_acceptance.py run --suite contract",
+    "e2e:live": "uv run --project .. python ../scripts/run_management_acceptance.py run --suite live"
+  },
+  "dependencies": {
+    "axios": "1.21.1",
+    "lucide-react": "0.446.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "7.18.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.0",
+    "@types/node": "22.20.5",
+    "@types/react": "18.3.10",
+    "@types/react-dom": "18.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "9.39.5",
+    "globals": "^16.0.0",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.6.2",
+    "typescript": "5.6.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,0 +1,30 @@
+x-owner: &owner
+  io.rag-anchor.acceptance.run: ${ACCEPTANCE_RUN_ID:?required}
+  io.rag-anchor.acceptance.nonce: ${ACCEPTANCE_OWNER_NONCE:?required}
+services:
+  postgres:
+    labels: *owner
+  migrate:
+    build:
+      labels: *owner
+    labels: *owner
+  api:
+    labels: *owner
+  worker:
+    labels: *owner
+    environment:
+      RAG_ANCHOR_WORKER_ID: acceptance-worker-${ACCEPTANCE_OWNER_NONCE:?required}
+  evaluation-worker:
+    labels: *owner
+    environment:
+      RAG_ANCHOR_WORKER_ID: acceptance-evaluation-${ACCEPTANCE_OWNER_NONCE:?required}
+  console:
+    build:
+      labels: *owner
+    labels: *owner
+volumes:
+  rag_anchor_pgdata:
+    labels: *owner
+networks:
+  default:
+    labels: *owner

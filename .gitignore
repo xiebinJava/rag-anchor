@@ -1,4 +1,4 @@
-.venv/
+.venv
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -11,3 +11,46 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Local product planning drafts; keep them out of commits.
+docs/superpowers/plans/2026-11-04-rag-anchor-core-capabilities-roadmap.md
+docs/superpowers/plans/2026-11-04-rag-anchor-m1-core-rag.md
+docs/superpowers/specs/2026-11-04-rag-anchor-m1-core-rag-design.md
+docs/superpowers/specs/2026-11-04-rag-anchor-m2-control-plane-design.md
+docs/superpowers/plans/2026-11-04-rag-anchor-m2-control-plane.md
+docs/superpowers/specs/2026-11-04-rag-anchor-m3-productionization-design.md
+docs/superpowers/plans/2026-11-04-rag-anchor-m3-productionization.md
+docs/superpowers/plans/2026-11-04-rag-anchor-m3-review-fixes.md
+docs/superpowers/specs/2026-11-04-rag-anchor-m3-release-m3-1-provider-design.md
+docs/superpowers/plans/2026-11-04-rag-anchor-m3-release-m3-1-provider-plan.md
+docs/superpowers/acceptance/2026-11-04-rag-anchor-m3-release-acceptance.md
+docs/superpowers/acceptance/2026-11-04-rag-anchor-m3-1-acceptance.md
+
+docs/superpowers/specs/2026-11-05-rag-anchor-p2-frontend-design.md
+docs/superpowers/plans/2026-11-05-rag-anchor-p2-frontend-implementation.md
+docs/superpowers/plans/2026-11-05-rag-anchor-p2-frontend-contract-signoff.md
+
+# Frontend Insight migration drafts; keep local and derive implementation from them.
+docs/superpowers/specs/2026-11-09-rag-anchor-frontend-*.md
+docs/superpowers/plans/2026-11-09-rag-anchor-frontend-*.md
+docs/superpowers/specs/2026-11-10-rag-anchor-insight-frontend-migration-design.md
+docs/superpowers/plans/2026-11-10-rag-anchor-insight-frontend-migration.md
+
+# Frontend (Vite / Node)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/*.tsbuildinfo
+
+# Local next-stage planning draft.
+docs/superpowers/plans/2026-11-14-rag-anchor-next-stage-plan.md
+
+# Local management acceptance and CI planning.
+docs/superpowers/specs/2026-11-14-rag-anchor-management-acceptance-ci-design.md
+docs/superpowers/plans/2026-11-14-rag-anchor-management-acceptance-ci-tdd-plan.md
+docs/superpowers/plans/2026-11-14-rag-anchor-management-acceptance-ci-review.md
+docs/superpowers/acceptance/2026-11-14-rag-anchor-management-acceptance-ci.md
+.artifacts/management-acceptance/

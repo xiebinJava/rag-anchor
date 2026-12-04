@@ -1,0 +1,86 @@
+x-owner: &owner
+  io.rag-anchor.acceptance.run: ${ACCEPTANCE_RUN_ID:?required}
+  io.rag-anchor.acceptance.nonce: ${ACCEPTANCE_OWNER_NONCE:?required}
+x-app: &app
+  RAG_ANCHOR_DATABASE_URL: postgresql+psycopg://rag_anchor_acceptance:${ACCEPTANCE_DB_PASSWORD:?required}@postgres:5432/rag_anchor_acceptance
+  RAG_ANCHOR_DEFAULT_KNOWLEDGE_BASE_ID: default
+  RAG_ANCHOR_EMBEDDING_PROVIDER: fake
+  RAG_ANCHOR_EMBEDDING_DIMENSIONS: "8"
+  RAG_ANCHOR_EMBEDDING_MODEL_KEY: fake-hash-v1
+  RAG_ANCHOR_EMBEDDING_VERSION: fake-v1
+  RAG_ANCHOR_ANSWER_PROVIDER: fake
+  RAG_ANCHOR_ANSWER_MODEL_KEY: fake-answer
+  RAG_ANCHOR_ANSWER_VERSION: fake-answer-v1
+  RAG_ANCHOR_JOBS_SYNC: ""
+  RAG_ANCHOR_DOCUMENT_IMPORTS_ENABLED: "1"
+  RAG_ANCHOR_QUERY_RATE_LIMIT_PER_MINUTE: "0"
+  RAG_ANCHOR_READY_CHECK_TTL_SECONDS: "0"
+  RAG_ANCHOR_JOB_POLL_INTERVAL_MS: "100"
+  RAG_ANCHOR_JOB_LEASE_SECONDS: "60"
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rag_anchor_acceptance
+      POSTGRES_USER: rag_anchor_acceptance
+      POSTGRES_PASSWORD: ${ACCEPTANCE_DB_PASSWORD:?required}
+    ports:
+      - target: 5432
+        published: "0"
+        host_ip: 127.0.0.1
+    labels: *owner
+    volumes:
+      - acceptance_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_anchor_acceptance -d rag_anchor_acceptance"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    image: rag-anchor-acceptance-app:${ACCEPTANCE_RUN_ID:?required}
+    build:
+      context: .
+      labels: *owner
+    labels: *owner
+    environment: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    image: rag-anchor-acceptance-app:${ACCEPTANCE_RUN_ID:?required}
+    labels: *owner
+    environment: *app
+    ports:
+      - target: 8000
+        published: "0"
+        host_ip: 127.0.0.1
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  worker:
+    image: rag-anchor-acceptance-app:${ACCEPTANCE_RUN_ID:?required}
+    labels: *owner
+    environment:
+      <<: *app
+      RAG_ANCHOR_WORKER_ID: acceptance-worker-${ACCEPTANCE_OWNER_NONCE:?required}
+    command: ["rag-anchor-worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  console:
+    image: rag-anchor-acceptance-console:${ACCEPTANCE_RUN_ID:?required}
+    build:
+      context: ./frontend
+      labels: *owner
+    labels: *owner
+    ports:
+      - target: 80
+        published: "0"
+        host_ip: 127.0.0.1
+volumes:
+  acceptance_pgdata:
+    labels: *owner
+networks:
+  default:
+    labels: *owner

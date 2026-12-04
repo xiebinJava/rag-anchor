@@ -1,0 +1,78 @@
+/* Layout only; fields and buttons keep the shared interaction rules. */
+.page {
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--app-space-6);
+  padding: var(--app-space-6) 0;
+}
+.card {
+  width: min(var(--app-login-width), 100%);
+  padding: var(--app-login-padding);
+  border: var(--app-border-width) solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+.header {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  margin-bottom: var(--app-space-8);
+}
+.mark {
+  display: block;
+  width: var(--app-login-mark-size);
+  height: var(--app-login-mark-size);
+  margin-bottom: var(--app-space-5);
+  object-fit: contain;
+}
+.header h1 {
+  font-size: var(--app-font-title);
+  font-weight: var(--app-weight-title);
+  line-height: var(--app-line-title);
+  margin-bottom: var(--app-space-2);
+}
+.header p {
+  color: var(--app-text-muted);
+  font-size: var(--app-font-control);
+}
+.form {
+  display: grid;
+  gap: var(--app-space-5);
+}
+.submit {
+  width: 100%;
+  margin-top: var(--app-space-1);
+}
+.hint {
+  margin-top: var(--app-space-6);
+  text-align: center;
+  font-size: var(--app-font-small);
+  color: var(--app-text-muted);
+}
+.footer {
+  color: var(--app-text-muted);
+  font-size: var(--app-font-small);
+  text-align: center;
+}
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-2);
+  padding: var(--app-space-3);
+  border-radius: var(--app-radius-input);
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
+  font-size: var(--app-font-control);
+}
+.error svg {
+  flex-shrink: 0;
+  margin-top: var(--app-space-1);
+}
+@media (max-width: 560px) {
+  .card {
+    padding: var(--app-space-6);
+  }
+}

@@ -13,13 +13,55 @@ from rag_anchor.evaluation.metrics import (
     retrieval_recall_at_k,
 )
 from rag_anchor.evaluation.models import EvaluationReport, load_evaluation_dataset
+from rag_anchor.rag.hybrid_retrieval import HybridRetriever
+from rag_anchor.rag.keyword_retrieval import KeywordRetriever
 from rag_anchor.rag.models import Chunk
 from rag_anchor.rag.query import QueryService
 from rag_anchor.rag.retrieval import chunk_documents
 from rag_anchor.rag.source import MarkdownFixtureSource
+from rag_anchor.rag.vector_retrieval import (
+    VectorRetriever,
+    build_fixed_vector_store,
+    load_fixed_embedding_fixture,
+)
 
 RECALL_AT_K = 3
-RETRIEVER_VERSION = "lexical-v1"
+
+
+def _percentile(sorted_values: list[float], percentile: float) -> float:
+    """Linear-interpolation percentile for a non-empty ascending list."""
+    if not sorted_values:
+        return 0.0
+    if len(sorted_values) == 1:
+        return sorted_values[0]
+    rank = (percentile / 100.0) * (len(sorted_values) - 1)
+    low = int(rank)
+    high = min(low + 1, len(sorted_values) - 1)
+    weight = rank - low
+    return sorted_values[low] * (1.0 - weight) + sorted_values[high] * weight
+
+
+def _latency_metrics(latencies: list[float]) -> dict[str, float]:
+    """Mean plus max/P50/P95; ``latency_ms`` stays the mean for compatibility."""
+    if not latencies:
+        return {
+            "latency_ms": 0.0,
+            "latency_ms_max": 0.0,
+            "latency_ms_p50": 0.0,
+            "latency_ms_p95": 0.0,
+        }
+    ordered = sorted(latencies)
+    return {
+        "latency_ms": sum(ordered) / len(ordered),
+        "latency_ms_max": ordered[-1],
+        "latency_ms_p50": _percentile(ordered, 50.0),
+        "latency_ms_p95": _percentile(ordered, 95.0),
+    }
+
+
+LEXICAL_RETRIEVER_VERSION = "keyword-lexical-v1"
+FIXED_INDEX_VERSION_ID = "fixed-index"
+FIXED_EMBEDDINGS_RELATIVE = Path("fixtures/evaluation/embeddings.json")
 
 
 class EvaluationRunner:
@@ -46,6 +88,40 @@ def _chunk_index_for_root(knowledge_root: Path) -> dict[str, Chunk]:
     return {chunk.chunk_id: chunk for chunk in chunk_documents(source.load_documents())}
 
 
+def build_fixed_vector_query_service(
+    knowledge_root: Path,
+    *,
+    embeddings_path: Path,
+    default_knowledge_base_id: str = "default",
+) -> tuple[QueryService, str]:
+    """Build a QueryService that retrieves with fixed fixture vectors + keyword."""
+
+    table = load_fixed_embedding_fixture(embeddings_path)
+    source = MarkdownFixtureSource(knowledge_root)
+    chunks = chunk_documents(source.load_documents())
+    store = build_fixed_vector_store(
+        chunks,
+        table,
+        knowledge_base_id=default_knowledge_base_id,
+        index_version_id=FIXED_INDEX_VERSION_ID,
+    )
+    vector = VectorRetriever(
+        vector_store=store,
+        embedder=table,
+        knowledge_base_id=default_knowledge_base_id,
+        index_version_id=FIXED_INDEX_VERSION_ID,
+        min_similarity=0.15,
+    )
+    keyword = KeywordRetriever(chunks)
+    hybrid = HybridRetriever(vector_retriever=vector, keyword_retriever=keyword)
+    service = QueryService(
+        source,
+        retriever=hybrid,
+        default_knowledge_base_id=default_knowledge_base_id,
+    )
+    return service, table.embedding_version
+
+
 def run_evaluation(
     dataset_path: Path,
     service: QueryService,
@@ -56,10 +132,21 @@ def run_evaluation(
     root = repo_root or Path(__file__).resolve().parents[3]
     dataset = load_evaluation_dataset(dataset_path, repo_root=root)
     mode = embedding_mode or dataset.embedding_mode
+
+    embedding_version: str | None = None
+    retriever_version = LEXICAL_RETRIEVER_VERSION
+    active_service = service
+
     if mode == "fixed_vector":
-        msg = "embedding_mode fixed_vector is not wired yet; use lexical for Task 1"
-        raise RuntimeError(msg)
-    if mode != "lexical":
+        from rag_anchor.rag.hybrid_retrieval import HYBRID_RETRIEVER_VERSION
+
+        embeddings_path = root / FIXED_EMBEDDINGS_RELATIVE
+        active_service, embedding_version = build_fixed_vector_query_service(
+            dataset.knowledge_root,
+            embeddings_path=embeddings_path,
+        )
+        retriever_version = HYBRID_RETRIEVER_VERSION
+    elif mode != "lexical":
         msg = f"unsupported embedding_mode: {mode}"
         raise ValueError(msg)
 
@@ -73,7 +160,7 @@ def run_evaluation(
 
     for case in dataset.cases:
         started = time.perf_counter()
-        result = service.query(case.question, case.top_k)
+        result = active_service.query(case.question, case.top_k)
         latencies.append((time.perf_counter() - started) * 1000)
 
         retrieved_documents = tuple(
@@ -83,16 +170,20 @@ def run_evaluation(
             (case.expected_document_ids, retrieved_documents, case.is_no_answer)
         )
 
-        citations_resolved = all(
-            item.chunk.chunk_id in chunk_index for item in result.evidence
-        )
+        # Task 6+: citation metrics use the validated cited set, not full evidence.
+        if case.is_no_answer:
+            citations_resolved = True
+        else:
+            citations_resolved = bool(result.cited_chunks) and all(
+                item.chunk.chunk_id in chunk_index for item in result.cited_chunks
+            )
         citation_inputs.append((not case.is_no_answer, citations_resolved))
 
         has_answer = result.answer is not None and result.answer.strip() != ""
         grounded = (
             citations_resolved
             and has_answer
-            and bool(result.evidence)
+            and bool(result.cited_chunks)
             and not result.no_answer
         )
         grounded_inputs.append((case.is_no_answer, has_answer, grounded))
@@ -124,13 +215,13 @@ def run_evaluation(
         "citation_resolution_rate": citation_resolution_rate(tuple(citation_inputs)),
         "grounded_answer_rate": grounded_answer_rate(tuple(grounded_inputs)),
         "no_answer_precision": no_answer_precision(tuple(no_answer_inputs)),
-        "latency_ms": sum(latencies) / len(latencies) if latencies else 0.0,
+        **_latency_metrics(latencies),
     }
 
     return EvaluationReport(
         dataset_version=dataset.dataset_version,
-        retriever_version=RETRIEVER_VERSION,
-        embedding_version=None,
+        retriever_version=retriever_version,
+        embedding_version=embedding_version,
         metrics=metrics,
         failed_case_ids=tuple(failed_case_ids),
     )

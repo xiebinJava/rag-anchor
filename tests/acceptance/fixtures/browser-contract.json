@@ -1,0 +1,444 @@
+{
+  "errors": [],
+  "suites": [
+    {
+      "specs": [
+        {
+          "title": "C task group navigation and unconfirmed retry keep their original scope",
+          "file": "batch-documents-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C batch starts explicit revisions, restores the group, cancels only pending and retries only failed",
+          "file": "batch-documents-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C batch upload confirms valid previews and retries only the failed file",
+          "file": "batch-upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C09 dialog focus, safe text/links and responsive themes follow shared standards",
+          "file": "accessibility-and-layout.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C01 anonymous deep link and current-session 401 return to login",
+          "file": "auth-and-navigation.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C04 uncertain config save stays locked until explicit successful readback",
+          "file": "config-and-index-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C05 unknown rebuild stays locked after closing and reopening confirmation",
+          "file": "config-and-index-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C document row starts a single target job and explains incompatible vectors",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C06 pagination clamps public URL bounds and preserves document filters",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C07 task selection keeps filters, refreshes and never overlaps slow polling",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C08 inactive library prevents writes after refresh",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C08 refresh-error library prevents writes after refresh",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C08 missing library prevents writes after refresh",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C08 cross-library document and job content are never rendered",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C07 failed polling pauses and explicit retry can reach succeeded",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C07 failed polling pauses and explicit retry can reach failed",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C07 failed polling pauses and explicit retry can reach cancelled",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C07 top refresh replaces persisted chunk content and summary statistics",
+          "file": "documents-and-jobs-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C02 file reasons and title/config validation are associated with fields",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 commit expired never resubmits an uncertain preview",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 commit consumed never resubmits an uncertain preview",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 commit changed never resubmits an uncertain preview",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 commit inactive never resubmits an uncertain preview",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 commit missing never resubmits an uncertain preview",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 commit uncertain never resubmits an uncertain preview",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C03 locally expired previews disable commit without a write",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C10 binary import resumes and opens the confirmed revision",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C11 only approved link import opens the new revision and clears revoked text",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "C OCR import reports its phase and downloads the selected revision",
+          "file": "upload-contract.spec.ts",
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "retry": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

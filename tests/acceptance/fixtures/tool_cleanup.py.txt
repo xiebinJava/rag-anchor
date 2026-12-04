@@ -1,0 +1,44 @@
+import json, os, sys
+from pathlib import Path
+
+path = Path(os.environ["TOOL_DOCKER_STATE"])
+s = json.loads(path.read_text())
+a = sys.argv[1:]
+labels = {
+    "com.docker.compose.project": s["project"],
+    "io.rag-anchor.acceptance.run": s["project"],
+    "io.rag-anchor.acceptance.nonce": s["nonce"],
+}
+if a[0] == "info":
+    print("daemon-example")
+elif a[0] == "ps":
+    print("" if s["cleaned"] else "container-example")
+elif a[0] in ("network", "volume") and a[1] == "ls":
+    print("" if s["cleaned"] else a[0] + "-example")
+elif a[0] == "inspect":
+    print(
+        json.dumps(
+            [
+                {
+                    "Id": "container-example",
+                    "Config": {
+                        "Labels": {**labels, "com.docker.compose.service": "api"}
+                    },
+                }
+            ]
+        )
+    )
+elif a[0] in ("network", "volume") and a[1] == "inspect":
+    print(
+        json.dumps(
+            [{"Id": "network-example", "Name": "volume-example", "Labels": labels}]
+        )
+    )
+elif a[0] == "image":
+    sys.exit(1)
+elif a[0] == "compose" and "down" in a:
+    s["mutations"].append(a)
+    s["cleaned"] = True
+    path.write_text(json.dumps(s))
+else:
+    sys.exit(2)
